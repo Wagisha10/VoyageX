@@ -1,0 +1,577 @@
+{% extends "base.html" %}
+{% block title %}{{ travel_type | capitalize }} Results — VoyageX{% endblock %}
+{% block head %}
+<style>
+.search-page {
+  min-height: 100vh;
+  padding-top: 5rem;
+  background: var(--void);
+}
+.search-header {
+  background: linear-gradient(180deg, rgba(124,58,237,0.12) 0%, transparent 100%);
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid var(--rim);
+}
+.search-meta {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.route-display {
+  display: flex; align-items: center; gap: 1rem;
+  font-family: 'Syne', sans-serif;
+}
+.route-city {
+  font-size: 1.4rem; font-weight: 700; color: white;
+}
+.route-arrow {
+  font-size: 1.2rem; color: var(--electric);
+  animation: float 2s ease-in-out infinite;
+}
+.route-date {
+  color: var(--muted); font-size: 0.85rem;
+}
+
+/* INLINE SEARCH */
+.inline-search {
+  display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.is-field {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+.is-label { color: var(--ghost); font-size: 0.75rem; }
+.is-input {
+  background: transparent; border: none; outline: none;
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; width: 110px;
+}
+.is-input-date { width: 130px; }
+.is-btn {
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  color: white; border: none; border-radius: 10px;
+  padding: 0.55rem 1.25rem;
+  font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.is-btn:hover { transform: translateY(-1px); }
+
+/* TYPE PILLS */
+.type-pills { display: flex; gap: 0.5rem; }
+.type-pill {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: 100px;
+  border: 1px solid var(--rim);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.type-pill:hover { border-color: var(--ghost); color: var(--text); }
+.type-pill.active {
+  background: rgba(124,58,237,0.2);
+  border-color: var(--electric);
+  color: var(--neon);
+}
+
+/* LAYOUT */
+.results-layout {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 260px 1fr;
+  gap: 2rem; padding: 2rem;
+}
+
+/* FILTERS */
+.filters-panel {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 1.5rem;
+  height: fit-content; position: sticky; top: 6rem;
+}
+.filter-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  color: white; margin-bottom: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.filter-reset {
+  font-size: 0.75rem; font-weight: 400;
+  color: var(--electric); cursor: pointer;
+}
+.filter-section { margin-bottom: 1.5rem; }
+.filter-section-title {
+  font-size: 0.75rem; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--ghost);
+  margin-bottom: 0.75rem;
+}
+
+/* SORT */
+.sort-row {
+  display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+}
+.sort-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--rim);
+  background: transparent;
+  color: var(--muted); font-size: 0.8rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.sort-btn:hover { border-color: var(--ghost); color: var(--text); }
+.sort-btn.active {
+  background: rgba(124,58,237,0.2);
+  border-color: var(--accent);
+  color: var(--neon);
+}
+
+/* RESULT CARDS */
+.results-list { display: flex; flex-direction: column; gap: 1rem; }
+.loading-state {
+  text-align: center; padding: 4rem;
+  color: var(--muted);
+}
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--rim);
+  border-top-color: var(--electric);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result-card {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 1.5rem;
+  transition: all 0.25s;
+  position: relative; overflow: hidden;
+  animation: slideUp 0.4s ease both;
+}
+.result-card:hover {
+  border-color: rgba(124,58,237,0.5);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 0 1px rgba(124,58,237,0.1);
+  transform: translateY(-2px);
+}
+.result-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--electric), var(--teal));
+  opacity: 0; transition: opacity 0.3s;
+}
+.result-card:hover::after { opacity: 1; }
+
+.card-main {
+  display: grid; grid-template-columns: 1fr auto auto auto;
+  gap: 2rem; align-items: center;
+}
+.operator-info { }
+.operator-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem; font-weight: 700; color: white;
+  margin-bottom: 0.25rem;
+}
+.operator-type { color: var(--muted); font-size: 0.8rem; }
+.operator-rating {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  background: rgba(245,158,11,0.15);
+  color: var(--gold);
+  padding: 0.15rem 0.5rem; border-radius: 6px;
+  font-size: 0.75rem; margin-top: 0.5rem;
+}
+
+.time-info { text-align: center; }
+.time-dep { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: white; }
+.time-station { color: var(--muted); font-size: 0.75rem; margin-top: 0.25rem; }
+
+.duration-line {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  min-width: 100px;
+}
+.dur-text { color: var(--ghost); font-size: 0.75rem; }
+.dur-bar {
+  display: flex; align-items: center; gap: 0; width: 100%;
+}
+.dur-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--electric); flex-shrink: 0; }
+.dur-line { flex: 1; height: 1px; background: var(--rim); position: relative; }
+.dur-line::before {
+  content: ''; position: absolute; top: -3px; left: 50%;
+  transform: translateX(-50%);
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+  opacity: 0.5;
+}
+.stop-label { font-size: 0.65rem; color: var(--ghost); text-align: center; }
+
+.price-section { text-align: right; }
+.price-from { color: var(--ghost); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem; font-weight: 800;
+  color: white; line-height: 1.1;
+}
+.price-currency { font-size: 1rem; font-weight: 500; color: var(--electric); }
+.book-btn {
+  display: block; margin-top: 0.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  color: white; border: none; border-radius: 10px;
+  padding: 0.55rem 1.25rem;
+  font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-decoration: none; text-align: center;
+  box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+}
+.book-btn:hover { transform: scale(1.03); box-shadow: 0 6px 18px rgba(124,58,237,0.45); }
+
+.seats-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.7rem; margin-top: 0.4rem;
+  color: var(--muted);
+}
+.seats-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+.seats-dot.low { background: var(--rose); }
+.seats-dot.medium { background: var(--gold); }
+
+.amenities-row {
+  margin-top: 1rem; padding-top: 1rem;
+  border-top: 1px solid var(--rim);
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+}
+.amenity-tag {
+  padding: 0.2rem 0.6rem;
+  background: rgba(124,58,237,0.1);
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 6px;
+  font-size: 0.72rem; color: var(--muted);
+}
+
+/* Classes for trains */
+.train-classes {
+  display: flex; gap: 0.75rem; margin-top: 0.75rem; flex-wrap: wrap;
+}
+.train-class {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer; transition: all 0.2s;
+  text-align: center;
+}
+.train-class:hover, .train-class.selected {
+  border-color: var(--electric);
+  background: rgba(124,58,237,0.15);
+}
+.tc-name { font-size: 0.7rem; color: var(--ghost); }
+.tc-price { font-size: 0.9rem; font-weight: 600; color: var(--text); font-family: 'Syne', sans-serif; }
+
+/* Filter checkbox */
+.filter-option {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.4rem 0; cursor: pointer;
+}
+.filter-option input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; }
+.filter-option span { font-size: 0.85rem; color: var(--text); }
+
+/* Price Range */
+.price-range { width: 100%; accent-color: var(--accent); }
+.range-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ghost); }
+
+.results-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+.results-count strong { color: var(--neon); font-family: 'Syne', sans-serif; }
+
+.no-results { text-align: center; padding: 4rem; color: var(--muted); }
+.no-results h3 { font-family: 'Syne', sans-serif; font-size: 1.5rem; color: white; margin-bottom: 0.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-page">
+  <div class="search-header">
+    <div class="search-meta">
+      <div>
+        <div class="route-display">
+          <span class="route-city" id="display-source">{{ source }}</span>
+          <span class="route-arrow">→</span>
+          <span class="route-city" id="display-dest">{{ destination }}</span>
+          <span class="badge badge-purple" style="margin-left:0.5rem">{{ travel_type | capitalize }}</span>
+        </div>
+        <div class="route-date" id="display-date">{{ date }}</div>
+      </div>
+      <div class="type-pills">
+        <a class="type-pill {% if travel_type=='bus' %}active{% endif %}" href="/search?type=bus&source={{ source }}&destination={{ destination }}&date={{ date }}">🚌 Bus</a>
+        <a class="type-pill {% if travel_type=='train' %}active{% endif %}" href="/search?type=train&source={{ source }}&destination={{ destination }}&date={{ date }}">🚆 Train</a>
+        <a class="type-pill {% if travel_type=='flight' %}active{% endif %}" href="/search?type=flight&source={{ source }}&destination={{ destination }}&date={{ date }}">✈️ Flight</a>
+      </div>
+    </div>
+    <div class="inline-search" style="max-width:1200px; margin:1rem auto 0;">
+      <div class="is-field">
+        <span class="is-label">From</span>
+        <input type="text" id="is-source" class="is-input" value="{{ source }}" autocomplete="off">
+      </div>
+      <span style="color:var(--ghost)">⇄</span>
+      <div class="is-field">
+        <span class="is-label">To</span>
+        <input type="text" id="is-dest" class="is-input" value="{{ destination }}" autocomplete="off">
+      </div>
+      <div class="is-field">
+        <span class="is-label">Date</span>
+        <input type="date" id="is-date" class="is-input is-input-date" value="{{ date }}">
+      </div>
+      <button class="is-btn" onclick="searchAgain()">Search</button>
+    </div>
+  </div>
+
+  <div class="results-layout">
+    <!-- FILTERS -->
+    <aside class="filters-panel">
+      <div class="filter-title">
+        Filters
+        <span class="filter-reset" onclick="resetFilters()">Reset All</span>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-section-title">Sort By</div>
+        <div class="sort-row" style="flex-direction:column; gap:0.4rem;">
+          <button class="sort-btn active" onclick="setSort('price', this)">💰 Price: Low to High</button>
+          <button class="sort-btn" onclick="setSort('departure', this)">⏰ Departure Time</button>
+          <button class="sort-btn" onclick="setSort('rating', this)">⭐ Rating</button>
+          <button class="sort-btn" onclick="setSort('duration', this)">⚡ Duration</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-section-title">Price Range</div>
+        <input type="range" class="price-range" id="price-filter" min="0" max="20000" value="20000" oninput="applyPriceFilter(this.value)">
+        <div class="range-labels">
+          <span>₹0</span>
+          <span id="price-display">Any</span>
+        </div>
+      </div>
+
+      <div class="filter-section" id="dep-time-filter">
+        <div class="filter-section-title">Departure Time</div>
+        <label class="filter-option"><input type="checkbox" value="morning" onchange="applyFilters()"><span>🌅 Morning (6-12)</span></label>
+        <label class="filter-option"><input type="checkbox" value="afternoon" onchange="applyFilters()"><span>☀️ Afternoon (12-18)</span></label>
+        <label class="filter-option"><input type="checkbox" value="evening" onchange="applyFilters()"><span>🌆 Evening (18-24)</span></label>
+        <label class="filter-option"><input type="checkbox" value="night" onchange="applyFilters()"><span>🌙 Night (0-6)</span></label>
+      </div>
+
+      <div class="filter-section" id="rating-filter">
+        <div class="filter-section-title">Min Rating</div>
+        <label class="filter-option"><input type="radio" name="rating" value="0" onchange="applyFilters()" checked><span>⭐ All</span></label>
+        <label class="filter-option"><input type="radio" name="rating" value="3" onchange="applyFilters()"><span>⭐ 3+ Stars</span></label>
+        <label class="filter-option"><input type="radio" name="rating" value="4" onchange="applyFilters()"><span>⭐ 4+ Stars</span></label>
+        <label class="filter-option"><input type="radio" name="rating" value="4.5" onchange="applyFilters()"><span>⭐ 4.5+ Stars</span></label>
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div>
+      <div id="results-count" class="results-count"></div>
+      <div id="results-list" class="results-list">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <div>Searching for the best options...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+const TYPE = '{{ travel_type }}';
+const CITIES = {{ cities | tojson }};
+let allResults = [];
+let currentSort = 'price';
+let maxPrice = 20000;
+let selectedTimes = new Set();
+let minRating = 0;
+
+const params = new URLSearchParams(window.location.search);
+
+async function loadResults() {
+  const p = new URLSearchParams({
+    type: TYPE,
+    source: params.get('source') || '',
+    destination: params.get('destination') || '',
+    date: params.get('date') || '',
+    sort: currentSort
+  });
+  try {
+    const res = await fetch('/api/search?' + p);
+    const data = await res.json();
+    allResults = data.results || [];
+    renderResults(allResults);
+  } catch(e) {
+    document.getElementById('results-list').innerHTML = '<div class="no-results"><h3>Oops!</h3><p>Failed to load results. Please try again.</p></div>';
+  }
+}
+
+function renderResults(items) {
+  const list = document.getElementById('results-list');
+  const count = document.getElementById('results-count');
+  if (!items.length) {
+    list.innerHTML = '<div class="no-results"><h3>No results found</h3><p>Try adjusting your filters or search for a different date.</p></div>';
+    count.innerHTML = '';
+    return;
+  }
+  count.innerHTML = `Found <strong>${items.length}</strong> ${TYPE}s available`;
+  list.innerHTML = items.map((item, i) => renderCard(item, i)).join('');
+}
+
+function renderCard(item, idx) {
+  const delay = Math.min(idx * 0.05, 0.5);
+  const seatsClass = item.seats_available < 5 ? 'low' : item.seats_available < 15 ? 'medium' : '';
+  const seatsText = item.seats_available === 0 ? '⛔ Sold Out' : `${item.seats_available} seats left`;
+
+  let operatorSection = '';
+  if (TYPE === 'bus') {
+    operatorSection = `
+      <div class="operator-info">
+        <div class="operator-name">${item.operator}</div>
+        <div class="operator-type">${item.type}</div>
+        <div class="operator-rating">⭐ ${item.rating}</div>
+      </div>`;
+  } else if (TYPE === 'train') {
+    operatorSection = `
+      <div class="operator-info">
+        <div class="operator-name">${item.name}</div>
+        <div class="operator-type">${item.code} · ${item.type}</div>
+      </div>`;
+  } else {
+    operatorSection = `
+      <div class="operator-info">
+        <div class="operator-name">${item.airline}</div>
+        <div class="operator-type">${item.code} · ${item.cabin}</div>
+        <div class="operator-rating">⭐ ${item.rating}</div>
+      </div>`;
+  }
+
+  let priceSection = '';
+  if (TYPE === 'train') {
+    const minP = Math.min(...Object.values(item.classes));
+    priceSection = `<div class="price-amount"><span class="price-currency">₹</span>${minP.toLocaleString()}</div>`;
+  } else {
+    priceSection = `<div class="price-amount"><span class="price-currency">₹</span>${item.price.toLocaleString()}</div>`;
+  }
+
+  let extraSection = '';
+  if (TYPE === 'train') {
+    extraSection = `<div class="train-classes">${Object.entries(item.classes).map(([cls, p]) =>
+      `<div class="train-class" onclick="selectClass(this)">
+        <div class="tc-name">${cls}</div>
+        <div class="tc-price">₹${p}</div>
+      </div>`
+    ).join('')}</div>`;
+  }
+
+  const stopLabel = TYPE === 'flight' ? `<div class="stop-label" style="font-size:0.65rem;color:${item.stops===0?'var(--lime)':item.stops===1?'var(--gold)':'var(--rose)'}">${item.stop_label}</div>` : '';
+
+  return `
+    <div class="result-card" style="animation-delay:${delay}s">
+      <div class="card-main">
+        ${operatorSection}
+        <div class="time-info">
+          <div class="time-dep">${item.departure}</div>
+          <div class="time-station">${item.source}</div>
+        </div>
+        <div class="duration-line">
+          <div class="dur-text">${item.duration}</div>
+          <div class="dur-bar">
+            <div class="dur-dot"></div>
+            <div class="dur-line"></div>
+            <div class="dur-dot"></div>
+          </div>
+          ${stopLabel}
+        </div>
+        <div class="time-info">
+          <div class="time-dep">${item.arrival}${item.day_label ? ' <small style="color:var(--rose);font-size:0.65rem">'+item.day_label+'</small>' : ''}</div>
+          <div class="time-station">${item.destination}</div>
+        </div>
+        <div class="price-section">
+          <div class="price-from">starts from</div>
+          ${priceSection}
+          <a href="/booking/${TYPE}/${item.id}" class="book-btn">Book Now</a>
+          <div class="seats-badge">
+            <div class="seats-dot ${seatsClass}"></div>
+            ${seatsText}
+          </div>
+        </div>
+      </div>
+      ${extraSection}
+      <div class="amenities-row">
+        ${item.amenities.map(a => `<span class="amenity-tag">✓ ${a}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+function selectClass(el) {
+  el.closest('.train-classes').querySelectorAll('.train-class').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function setSort(val, btn) {
+  currentSort = val;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyPriceFilter(val) {
+  maxPrice = parseInt(val);
+  document.getElementById('price-display').textContent = val == 20000 ? 'Any' : '₹' + parseInt(val).toLocaleString();
+  applyFilters();
+}
+
+function applyFilters() {
+  minRating = parseFloat(document.querySelector('input[name=rating]:checked')?.value || 0);
+  selectedTimes = new Set([...document.querySelectorAll('#dep-time-filter input:checked')].map(e => e.value));
+
+  let filtered = allResults.filter(item => {
+    if (item.price > maxPrice) return false;
+    if (item.rating && item.rating < minRating) return false;
+    if (selectedTimes.size > 0) {
+      const h = parseInt(item.departure.split(':')[0]);
+      const slot = h >= 6 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : h >= 18 ? 'evening' : 'night';
+      if (!selectedTimes.has(slot)) return false;
+    }
+    return true;
+  });
+
+  if (currentSort === 'price') filtered.sort((a,b) => a.price - b.price);
+  else if (currentSort === 'departure') filtered.sort((a,b) => a.departure.localeCompare(b.departure));
+  else if (currentSort === 'rating') filtered.sort((a,b) => (b.rating||0) - (a.rating||0));
+  else if (currentSort === 'duration') filtered.sort((a,b) => a.duration.localeCompare(b.duration));
+
+  renderResults(filtered);
+}
+
+function resetFilters() {
+  maxPrice = 20000;
+  document.getElementById('price-filter').value = 20000;
+  document.getElementById('price-display').textContent = 'Any';
+  document.querySelectorAll('#dep-time-filter input').forEach(e => e.checked = false);
+  document.querySelector('input[name=rating][value="0"]').checked = true;
+  currentSort = 'price';
+  document.querySelectorAll('.sort-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  renderResults(allResults);
+}
+
+function searchAgain() {
+  const s = document.getElementById('is-source').value;
+  const d = document.getElementById('is-dest').value;
+  const dt = document.getElementById('is-date').value;
+  window.location.href = `/search?type=${TYPE}&source=${encodeURIComponent(s)}&destination=${encodeURIComponent(d)}&date=${dt}`;
+}
+
+// Init
+loadResults();
+{% endblock %}

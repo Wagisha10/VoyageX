@@ -1,0 +1,544 @@
+{% extends "base.html" %}
+{% block title %}VoyageX — Travel Reimagined{% endblock %}
+{% block head %}
+<style>
+/* HERO */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6rem 2rem 4rem;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.25) 0%, transparent 70%),
+    radial-gradient(circle at 80% 80%, rgba(6,182,212,0.1) 0%, transparent 50%),
+    radial-gradient(circle at 20% 60%, rgba(244,63,94,0.08) 0%, transparent 50%);
+}
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(124,58,237,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,0.07) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, black 30%, transparent 100%);
+}
+.floating-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  animation: float 6s ease-in-out infinite;
+}
+.orb1 { width: 300px; height: 300px; background: rgba(124,58,237,0.15); top: 10%; left: 10%; }
+.orb2 { width: 200px; height: 200px; background: rgba(6,182,212,0.1); top: 60%; right: 15%; animation-delay: -3s; }
+.orb3 { width: 150px; height: 150px; background: rgba(244,63,94,0.1); bottom: 20%; left: 30%; animation-delay: -1.5s; }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(124,58,237,0.15);
+  border: 1px solid rgba(168,85,247,0.3);
+  padding: 0.4rem 1rem; border-radius: 100px;
+  font-size: 0.8rem; color: var(--neon);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-tag::before { content: '✦'; animation: glow 2s ease-in-out infinite; }
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.0;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.hero-title .line1 { display: block; color: white; }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--electric), var(--teal));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-title .line3 { display: block; color: white; }
+
+.hero-sub {
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  max-width: 500px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+
+/* SEARCH BOX */
+.search-box {
+  width: 100%; max-width: 860px;
+  background: rgba(26,23,48,0.9);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: 24px;
+  padding: 2rem;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 25px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,58,237,0.1) inset;
+  position: relative;
+}
+.search-box::before {
+  content: '';
+  position: absolute; top: 0; left: 20%; right: 20%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.6), transparent);
+}
+
+/* TYPE TABS */
+.type-tabs {
+  display: flex; gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.type-tab {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rim);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.type-tab:hover { border-color: var(--ghost); color: var(--text); }
+.type-tab.active {
+  background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(168,85,247,0.2));
+  border-color: var(--electric);
+  color: var(--neon);
+}
+.type-tab .tab-icon { font-size: 1.1rem; }
+
+/* FORM */
+.search-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end; }
+.form-group { position: relative; }
+.form-label {
+  display: block;
+  font-size: 0.7rem; font-weight: 500;
+  color: var(--ghost);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.form-input {
+  width: 100%;
+  background: rgba(10,8,24,0.8);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 0.85rem 1rem 0.85rem 2.75rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  outline: none;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+}
+.form-icon {
+  position: absolute; left: 0.85rem; bottom: 0.9rem;
+  font-size: 1rem; pointer-events: none;
+}
+.form-input-date {
+  padding-left: 1rem;
+}
+.swap-btn {
+  position: absolute; right: -1.5rem; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 2;
+  font-size: 0.8rem;
+  transition: all 0.3s;
+}
+.swap-btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-50%) rotate(180deg); }
+
+.search-btn {
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.85rem 2rem;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(124,58,237,0.4);
+}
+.search-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(124,58,237,0.5); }
+
+/* AUTOCOMPLETE */
+.autocomplete-list {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  display: none;
+}
+.autocomplete-list.visible { display: block; }
+.autocomplete-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 0.75rem;
+  transition: background 0.15s;
+}
+.autocomplete-item:hover { background: rgba(124,58,237,0.2); }
+.autocomplete-item .city-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--electric); flex-shrink: 0;
+}
+
+/* STATS */
+.stats-row {
+  display: flex; gap: 3rem; justify-content: center;
+  margin-top: 4rem;
+  padding-top: 4rem;
+  border-top: 1px solid var(--rim);
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--electric), var(--teal));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+
+/* FEATURES */
+.features {
+  padding: 6rem 2rem;
+  background: linear-gradient(180deg, var(--void) 0%, var(--deep) 100%);
+}
+.section-label {
+  text-align: center;
+  font-size: 0.75rem; font-weight: 500;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--electric);
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: white;
+}
+.section-sub { text-align: center; color: var(--muted); max-width: 500px; margin: 0 auto 4rem; }
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  max-width: 1100px; margin: 0 auto;
+}
+.feature-card {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 2rem;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover { transform: translateY(-4px); border-color: var(--ghost); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 1.25rem;
+}
+.icon-purple { background: rgba(124,58,237,0.2); }
+.icon-teal { background: rgba(6,182,212,0.15); }
+.icon-gold { background: rgba(245,158,11,0.15); }
+.icon-rose { background: rgba(244,63,94,0.15); }
+.icon-lime { background: rgba(132,204,22,0.15); }
+.icon-pink { background: rgba(236,72,153,0.15); }
+.feature-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem; font-weight: 600;
+  margin-bottom: 0.5rem; color: white;
+}
+.feature-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+/* TRAVEL TYPES */
+.travel-types {
+  padding: 4rem 2rem;
+  background: var(--deep);
+}
+.travel-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  max-width: 1100px; margin: 0 auto;
+}
+.travel-card {
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4/3;
+  cursor: pointer;
+  transition: transform 0.3s;
+  text-decoration: none;
+  display: block;
+}
+.travel-card:hover { transform: scale(1.02); }
+.travel-card-bg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8rem;
+}
+.card-bus { background: linear-gradient(135deg, #1a0e3d, #2d1b69); }
+.card-train { background: linear-gradient(135deg, #012b3e, #014e6d); }
+.card-flight { background: linear-gradient(135deg, #1a0a1e, #4a0a4e); }
+.travel-card-content {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 2rem;
+  background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+}
+.tc-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem; font-weight: 700;
+  color: white; margin-bottom: 0.25rem;
+}
+.tc-sub { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+
+/* FOOTER */
+footer {
+  background: var(--void);
+  border-top: 1px solid var(--rim);
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--ghost);
+  font-size: 0.85rem;
+}
+footer .logo { justify-content: center; margin-bottom: 1rem; font-size: 1.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-overlay"></div>
+  <div class="floating-orb orb1"></div>
+  <div class="floating-orb orb2"></div>
+  <div class="floating-orb orb3"></div>
+
+  <div style="position:relative; text-align:center;">
+    <div class="hero-tag fade-in">India's Most Powerful Travel Platform</div>
+    <h1 class="hero-title fade-in-2">
+      <span class="line1">Journey Beyond</span>
+      <span class="line2">The Ordinary</span>
+    </h1>
+    <p class="hero-sub fade-in-3">Buses. Trains. Flights. Book them all in one place with intelligent search, real-time availability, and seamless booking.</p>
+  </div>
+
+  <div class="search-box fade-in-3">
+    <div class="type-tabs">
+      <button class="type-tab active" data-type="bus" onclick="setType('bus', this)">
+        <span class="tab-icon">🚌</span> Bus
+      </button>
+      <button class="type-tab" data-type="train" onclick="setType('train', this)">
+        <span class="tab-icon">🚆</span> Train
+      </button>
+      <button class="type-tab" data-type="flight" onclick="setType('flight', this)">
+        <span class="tab-icon">✈️</span> Flight
+      </button>
+    </div>
+
+    <form class="search-form" onsubmit="doSearch(event)">
+      <div class="form-group" style="position:relative;">
+        <label class="form-label">From</label>
+        <span class="form-icon">📍</span>
+        <input type="text" id="source" class="form-input" placeholder="Mumbai" autocomplete="off" oninput="autocomplete(this, 'source-list')">
+        <div id="source-list" class="autocomplete-list"></div>
+        <div class="swap-btn" onclick="swapCities()" title="Swap">⇄</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">To</label>
+        <span class="form-icon">🎯</span>
+        <input type="text" id="destination" class="form-input" placeholder="Delhi" autocomplete="off" oninput="autocomplete(this, 'dest-list')">
+        <div id="dest-list" class="autocomplete-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="travel-date" class="form-input form-input-date">
+      </div>
+
+      <button type="submit" class="search-btn">Search →</button>
+    </form>
+  </div>
+
+  <div class="stats-row fade-in-3">
+    <div class="stat">
+      <div class="stat-num">2M+</div>
+      <div class="stat-label">Happy Travelers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Routes Covered</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">On-time Rate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Customer Support</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAVEL TYPES -->
+<section class="travel-types">
+  <div class="container">
+    <div class="section-label">Choose Your Mode</div>
+    <h2 class="section-title">Travel Your Way</h2>
+    <p class="section-sub">Whether you prefer the roads, rails, or skies — we've got every journey covered.</p>
+    <div class="travel-cards">
+      <a class="travel-card" href="/search?type=bus">
+        <div class="travel-card-bg card-bus">🚌</div>
+        <div class="travel-card-content">
+          <div class="tc-title">Buses</div>
+          <div class="tc-sub">Volvo AC, Sleeper & more → 200+ operators</div>
+        </div>
+      </a>
+      <a class="travel-card" href="/search?type=train">
+        <div class="travel-card-bg card-train">🚆</div>
+        <div class="travel-card-content">
+          <div class="tc-title">Trains</div>
+          <div class="tc-sub">Rajdhani, Shatabdi, Vande Bharat & more</div>
+        </div>
+      </a>
+      <a class="travel-card" href="/search?type=flight">
+        <div class="travel-card-bg card-flight">✈️</div>
+        <div class="travel-card-content">
+          <div class="tc-title">Flights</div>
+          <div class="tc-sub">IndiGo, Air India, Vistara & more → Best fares</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="container">
+    <div class="section-label">Why VoyageX</div>
+    <h2 class="section-title">Built for Modern Travelers</h2>
+    <p class="section-sub">Every feature designed to make your journey smoother, faster, and more enjoyable.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-purple">⚡</div>
+        <div class="feature-title">Instant Booking</div>
+        <div class="feature-desc">Confirm your seat in seconds. No waiting, no friction — just fast, reliable booking.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-teal">🔒</div>
+        <div class="feature-title">Secure Payments</div>
+        <div class="feature-desc">Bank-grade encryption on every transaction. Pay with UPI, cards, or wallets safely.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-gold">💰</div>
+        <div class="feature-title">Best Price Guarantee</div>
+        <div class="feature-desc">We compare thousands of options to ensure you always get the lowest fare possible.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-rose">🗺️</div>
+        <div class="feature-title">Live Tracking</div>
+        <div class="feature-desc">Track your bus, train, or flight in real-time. Know exactly where your journey stands.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-lime">🔄</div>
+        <div class="feature-title">Easy Cancellation</div>
+        <div class="feature-desc">Flexible cancellation policies with instant refunds. Plans change — we understand.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-pink">🎫</div>
+        <div class="feature-title">Smart Seat Selection</div>
+        <div class="feature-desc">Choose exactly where you sit with interactive seat maps and real-time availability.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="/" class="logo">
+    <div class="logo-icon">✦</div>
+    Voyage<span>X</span>
+  </a>
+  <p>© 2024 VoyageX Technologies. All rights reserved. Built with ❤️ in India.</p>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+const CITIES = {{ cities | tojson }};
+let currentType = 'bus';
+
+function setType(type, el) {
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Set min date to today
+const dateInput = document.getElementById('travel-date');
+const today = new Date().toISOString().split('T')[0];
+dateInput.value = today;
+dateInput.min = today;
+
+function autocomplete(input, listId) {
+  const list = document.getElementById(listId);
+  const q = input.value.toLowerCase();
+  if (q.length < 1) { list.classList.remove('visible'); return; }
+  const matches = CITIES.filter(c => c.toLowerCase().startsWith(q)).slice(0, 6);
+  if (matches.length === 0) { list.classList.remove('visible'); return; }
+  list.innerHTML = matches.map(c =>
+    `<div class="autocomplete-item" onclick="selectCity('${c}', '${input.id}', '${listId}')">
+      <div class="city-dot"></div>${c}
+    </div>`
+  ).join('');
+  list.classList.add('visible');
+}
+
+function selectCity(city, inputId, listId) {
+  document.getElementById(inputId).value = city;
+  document.getElementById(listId).classList.remove('visible');
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.form-group')) {
+    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('visible'));
+  }
+});
+
+function swapCities() {
+  const s = document.getElementById('source');
+  const d = document.getElementById('destination');
+  [s.value, d.value] = [d.value, s.value];
+}
+
+function doSearch(e) {
+  e.preventDefault();
+  const source = document.getElementById('source').value;
+  const destination = document.getElementById('destination').value;
+  const date = document.getElementById('travel-date').value;
+  if (!source || !destination) { alert('Please enter source and destination'); return; }
+  window.location.href = `/search?type=${currentType}&source=${encodeURIComponent(source)}&destination=${encodeURIComponent(destination)}&date=${date}`;
+}
+{% endblock %}

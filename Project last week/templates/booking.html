@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% block title %}Book Your Trip — VoyageX{% endblock %}
+{% block head %}
+<style>
+.booking-page {
+  min-height: 100vh;
+  padding: 6rem 2rem 4rem;
+  background: var(--void);
+}
+.booking-container {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 380px; gap: 2rem;
+  align-items: start;
+}
+.booking-form-section {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 24px;
+  padding: 2rem;
+}
+.section-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  color: white; margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.step-badge {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.form-group-b { margin-bottom: 1rem; }
+.form-label-b {
+  display: block;
+  font-size: 0.75rem; font-weight: 500;
+  color: var(--ghost); text-transform: uppercase; letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.form-input-b {
+  width: 100%;
+  background: rgba(10,8,24,0.8);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+  outline: none; transition: all 0.2s;
+}
+.form-input-b:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+.form-select-b {
+  width: 100%;
+  background: rgba(10,8,24,0.8);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+  outline: none; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.divider {
+  height: 1px; background: var(--rim);
+  margin: 1.5rem 0;
+}
+
+/* SUMMARY */
+.booking-summary {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 24px;
+  padding: 1.5rem;
+  position: sticky; top: 6rem;
+}
+.summary-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: white; margin-bottom: 1.5rem;
+}
+.summary-route {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  background: rgba(124,58,237,0.1);
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 14px;
+  padding: 1rem; margin-bottom: 1.5rem;
+  text-align: center;
+}
+.sum-city { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: white; }
+.sum-arrow { color: var(--electric); font-size: 1.2rem; }
+.sum-time { color: var(--muted); font-size: 0.8rem; margin-top: 0.25rem; }
+
+.price-breakdown { }
+.pb-row {
+  display: flex; justify-content: space-between;
+  padding: 0.5rem 0; color: var(--muted); font-size: 0.9rem;
+}
+.pb-row.total {
+  border-top: 1px solid var(--rim);
+  margin-top: 0.5rem; padding-top: 1rem;
+  color: white; font-weight: 600;
+  font-family: 'Syne', sans-serif; font-size: 1.1rem;
+}
+
+.convenience-fee { color: var(--ghost); font-size: 0.75rem; }
+
+.pay-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  color: white; border: none; border-radius: 14px;
+  padding: 1rem;
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  cursor: pointer; transition: all 0.3s;
+  margin-top: 1.5rem;
+  box-shadow: 0 8px 20px rgba(124,58,237,0.4);
+  position: relative; overflow: hidden;
+}
+.pay-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+}
+.pay-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(124,58,237,0.5); }
+
+/* PASSENGER BLOCK */
+.passenger-block {
+  background: rgba(124,58,237,0.05);
+  border: 1px dashed rgba(124,58,237,0.3);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.passenger-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1rem;
+}
+.passenger-title { font-weight: 600; color: white; font-size: 0.9rem; }
+.remove-pax {
+  color: var(--rose); font-size: 0.8rem; cursor: pointer;
+  background: none; border: none;
+}
+
+.add-pax-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--rim);
+  border-radius: 12px;
+  padding: 0.75rem;
+  color: var(--muted); font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: all 0.2s;
+}
+.add-pax-btn:hover { border-color: var(--accent); color: var(--neon); }
+
+/* CONFIRMATION MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.visible { display: flex; }
+.modal-box {
+  background: var(--panel);
+  border: 1px solid rgba(124,58,237,0.4);
+  border-radius: 28px;
+  padding: 3rem;
+  max-width: 480px; width: 90%;
+  text-align: center;
+  animation: slideUp 0.5s ease;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(124,58,237,0.2);
+}
+.success-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, rgba(132,204,22,0.2), rgba(132,204,22,0.1));
+  border: 2px solid var(--lime);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; margin: 0 auto 1.5rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem; font-weight: 800;
+  color: white; margin-bottom: 0.5rem;
+}
+.modal-pnr {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem; font-weight: 800;
+  color: var(--electric); letter-spacing: 0.1em;
+  background: rgba(124,58,237,0.1);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: 12px; padding: 0.75rem 1.5rem;
+  margin: 1rem 0;
+}
+.modal-sub { color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; line-height: 1.6; }
+.modal-btn {
+  display: inline-block; padding: 0.75rem 2rem;
+  background: linear-gradient(135deg, var(--accent), var(--electric));
+  color: white; border-radius: 12px;
+  text-decoration: none; font-family: 'Syne', sans-serif; font-weight: 600;
+}
+
+/* PAYMENT ICONS */
+.payment-icons { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.payment-icon {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem; color: var(--muted);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+  <div class="booking-container">
+    <!-- FORM -->
+    <div>
+      <div class="booking-form-section fade-in">
+        <div class="section-heading">
+          <div class="step-badge">1</div>
+          Passenger Details
+        </div>
+
+        <div id="passengers-container">
+          <div class="passenger-block">
+            <div class="passenger-header">
+              <span class="passenger-title">Passenger 1 (Primary)</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group-b">
+                <label class="form-label-b">First Name</label>
+                <input type="text" class="form-input-b" placeholder="Rahul">
+              </div>
+              <div class="form-group-b">
+                <label class="form-label-b">Last Name</label>
+                <input type="text" class="form-input-b" placeholder="Sharma">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group-b">
+                <label class="form-label-b">Age</label>
+                <input type="number" class="form-input-b" placeholder="28" min="1" max="120">
+              </div>
+              <div class="form-group-b">
+                <label class="form-label-b">Gender</label>
+                <select class="form-select-b">
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="add-pax-btn" onclick="addPassenger()">+ Add Passenger</button>
+
+        <div class="divider"></div>
+        <div class="section-heading">
+          <div class="step-badge">2</div>
+          Contact Details
+        </div>
+        <div class="form-row">
+          <div class="form-group-b">
+            <label class="form-label-b">Mobile Number</label>
+            <input type="tel" class="form-input-b" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group-b">
+            <label class="form-label-b">Email Address</label>
+            <input type="email" class="form-input-b" placeholder="rahul@email.com">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-heading">
+          <div class="step-badge">3</div>
+          Payment Method
+        </div>
+        <div class="form-group-b">
+          <label class="form-label-b">Pay With</label>
+          <select class="form-select-b" id="payment-method">
+            <option>💳 Credit / Debit Card</option>
+            <option>📱 UPI (GPay, PhonePe, Paytm)</option>
+            <option>🏦 Net Banking</option>
+            <option>💰 Wallet (Paytm, Amazon Pay)</option>
+          </select>
+        </div>
+        <div class="payment-icons">
+          <span class="payment-icon">Visa</span>
+          <span class="payment-icon">Mastercard</span>
+          <span class="payment-icon">UPI</span>
+          <span class="payment-icon">GPay</span>
+          <span class="payment-icon">PhonePe</span>
+          <span class="payment-icon">Net Banking</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="booking-summary fade-in-2">
+      <div class="summary-title">Booking Summary</div>
+
+      <div class="summary-route">
+        <div>
+          <div class="sum-city" id="sum-src">—</div>
+          <div class="sum-time" id="sum-dep">Departure</div>
+        </div>
+        <div class="sum-arrow">→</div>
+        <div>
+          <div class="sum-city" id="sum-dst">—</div>
+          <div class="sum-time" id="sum-arr">Arrival</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:12px;padding:1rem;margin-bottom:1.5rem;font-size:0.85rem;">
+        <div style="color:var(--muted);margin-bottom:0.25rem;">Service</div>
+        <div style="color:white;font-family:'Syne',sans-serif;font-weight:600" id="sum-operator">Loading...</div>
+        <div style="color:var(--muted);font-size:0.75rem;margin-top:0.25rem;" id="sum-type"></div>
+      </div>
+
+      <div class="price-breakdown">
+        <div class="pb-row"><span>Base Fare</span><span id="pb-base">₹—</span></div>
+        <div class="pb-row"><span>Taxes & Fees</span><span id="pb-tax">₹—</span></div>
+        <div class="pb-row"><span class="convenience-fee">Convenience Fee</span><span id="pb-conv">₹49</span></div>
+        <div class="pb-row total"><span>Total</span><span id="pb-total">₹—</span></div>
+      </div>
+
+      <button class="pay-btn" onclick="confirmBooking()">
+        🔒 Pay Securely →
+      </button>
+
+      <div style="text-align:center;color:var(--ghost);font-size:0.72rem;margin-top:1rem;line-height:1.5;">
+        🛡️ 100% Secure · Free Cancellation within 24h · Instant eTicket
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-box">
+    <div class="success-icon">✓</div>
+    <div class="modal-title">Booking Confirmed!</div>
+    <div class="modal-sub">Your journey is locked in. Your PNR / Booking ID:</div>
+    <div class="modal-pnr" id="modal-pnr">VX123456</div>
+    <div class="modal-sub">A confirmation has been sent to your email and mobile. Safe travels! 🎉</div>
+    <a href="/" class="modal-btn">Back to Home</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+const TYPE = '{{ travel_type }}';
+const ITEM_ID = '{{ item_id }}';
+let passengerCount = 1;
+
+// Mock: fetch stored item from session storage or use defaults
+const urlParams = new URLSearchParams(document.referrer.split('?')[1] || '');
+const mockData = {
+  source: 'Mumbai', destination: 'Delhi',
+  departure: '08:00', arrival: '20:00',
+  operator: 'Loading...', type: TYPE,
+  price: 1500
+};
+
+// Update summary with random-ish price
+const base = Math.floor(Math.random() * 2000) + 500;
+const tax = Math.round(base * 0.05);
+const conv = 49;
+document.getElementById('sum-src').textContent = decodeURIComponent(document.referrer.split('source=')[1]?.split('&')[0] || 'Source');
+document.getElementById('sum-dst').textContent = decodeURIComponent(document.referrer.split('destination=')[1]?.split('&')[0] || 'Destination');
+document.getElementById('sum-dep').textContent = 'Departure';
+document.getElementById('sum-arr').textContent = 'Arrival';
+document.getElementById('sum-operator').textContent = TYPE === 'bus' ? 'VRL Travels' : TYPE === 'train' ? 'Rajdhani Express' : 'IndiGo 6E204';
+document.getElementById('sum-type').textContent = TYPE === 'bus' ? 'Volvo A/C Sleeper' : TYPE === 'train' ? '3A Class · 12301' : 'Economy · Non-stop';
+document.getElementById('pb-base').textContent = '₹' + base.toLocaleString();
+document.getElementById('pb-tax').textContent = '₹' + tax.toLocaleString();
+document.getElementById('pb-total').textContent = '₹' + (base + tax + conv).toLocaleString();
+
+function addPassenger() {
+  passengerCount++;
+  const block = document.createElement('div');
+  block.className = 'passenger-block';
+  block.innerHTML = `
+    <div class="passenger-header">
+      <span class="passenger-title">Passenger ${passengerCount}</span>
+      <button class="remove-pax" onclick="removePassenger(this)">✕ Remove</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group-b"><label class="form-label-b">First Name</label><input type="text" class="form-input-b" placeholder="Name"></div>
+      <div class="form-group-b"><label class="form-label-b">Last Name</label><input type="text" class="form-input-b" placeholder="Surname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group-b"><label class="form-label-b">Age</label><input type="number" class="form-input-b" placeholder="25" min="1" max="120"></div>
+      <div class="form-group-b"><label class="form-label-b">Gender</label><select class="form-select-b"><option>Male</option><option>Female</option><option>Other</option></select></div>
+    </div>`;
+  document.getElementById('passengers-container').appendChild(block);
+}
+
+function removePassenger(btn) {
+  btn.closest('.passenger-block').remove();
+  passengerCount--;
+}
+
+async function confirmBooking() {
+  const btn = document.querySelector('.pay-btn');
+  btn.textContent = '⏳ Processing...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/book', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ type: TYPE, item_id: ITEM_ID })
+    });
+    const data = await res.json();
+    document.getElementById('modal-pnr').textContent = data.pnr;
+    document.getElementById('success-modal').classList.add('visible');
+  } catch(e) {
+    btn.textContent = '🔒 Pay Securely →';
+    btn.disabled = false;
+    alert('Payment failed. Please try again.');
+  }
+}
+{% endblock %}
